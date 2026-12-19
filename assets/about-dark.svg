@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 170" width="900" height="170" role="img" aria-label="About me">
+<rect width="900" height="170" rx="16" fill="#1b1233" stroke="#57408f" stroke-width="2"/>
+<text x="60" y="48" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#c4b5fd">About me</text>
+<text x="60" y="82" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="18" fill="#ede9fe"><tspan fill="#c4b5fd">&#9656;</tspan>  Coding and experimenting with projects on GitHub</text>
+<text x="60" y="116" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="18" fill="#ede9fe"><tspan fill="#c4b5fd">&#9656;</tspan>  Interested in TypeScript, Rust and web development</text>
+<text x="60" y="150" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="18" fill="#ede9fe"><tspan fill="#c4b5fd">&#9656;</tspan>  On GitHub since 2023</text>
+</svg>

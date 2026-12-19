@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 170" width="900" height="170" role="img" aria-label="AuraCases">
+<rect width="900" height="170" rx="16" fill="#f6f0ff" stroke="#d9c8ff" stroke-width="2"/>
+<text x="60" y="62" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#6d28d9">AuraCases</text>
+<text x="60" y="100" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="17" fill="#3b2463">TypeScript &#183; JavaScript &#183; Python &#183; HTML &#183; CSS</text>
+<rect x="700" y="42" width="140" height="34" rx="17" fill="#e7dcff"/>
+<text x="770" y="65" text-anchor="middle" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#5b21b6">TypeScript</text>
+<text x="60" y="133" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="15" fill="#7a5fb0">github.com/Apponela/AuraCases</text>
+</svg>
