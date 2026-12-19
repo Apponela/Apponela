@@ -1,5 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 70" width="900" height="70" aria-hidden="true">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#86198f"/></linearGradient></defs>
-<path d="M0,40 C150,80 300,0 450,30 C600,60 750,10 900,40 L900,70 L0,70 Z" fill="url(#g)" opacity="0.85"/>
-<path d="M0,52 C200,20 350,65 550,40 C700,22 820,55 900,42 L900,70 L0,70 Z" fill="url(#g)" opacity="0.45"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="840" height="30" viewBox="0 0 840 30" role="img" aria-label=""><title></title><style>
+
+text{font-family:P,'Segoe UI',Roboto,sans-serif}
+.up{animation:up .8s cubic-bezier(.05,.7,.1,1) both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}
+.fade{animation:fade .9s ease both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 38s linear infinite}
+.spin-r{transform-box:fill-box;transform-origin:center;animation:spin 26s linear infinite reverse}
+.bob{transform-box:fill-box;transform-origin:center;animation:bob 6s ease-in-out infinite}
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}
+.wght{animation:wght 1.6s cubic-bezier(.2,0,0,1) .2s both}
+.blink{animation:blink 1.1s step-end infinite}
+.wave-move{animation:waveMove 2.6s linear infinite}
+.wave-move2{animation:waveMove2 4.2s linear infinite}
+.shine{animation:shineMove 3.4s ease-in-out infinite}
+.pulse{animation:pulse 2.8s ease-in-out infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(10deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wght{from{font-variation-settings:'wght' 400}to{font-variation-settings:'wght' 800}}
+@keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-96px)}}
+@keyframes waveMove2{from{transform:translateX(-96px)}to{transform:translateX(0)}}
+@keyframes shineMove{0%{transform:translateX(-200px) skewX(-18deg)}55%,100%{transform:translateX(460px) skewX(-18deg)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path class="wave-move" d="M-96 15 Q-72 8 -48 15 Q-24 22 0 15 Q24 8 48 15 Q72 22 96 15 Q120 8 144 15 Q168 22 192 15 Q216 8 240 15 Q264 22 288 15 Q312 8 336 15 Q360 22 384 15 Q408 8 432 15 Q456 22 480 15 Q504 8 528 15 Q552 22 576 15 Q600 8 624 15 Q648 22 672 15 Q696 8 720 15 Q744 22 768 15 Q792 8 816 15 Q840 22 864 15 Q888 8 912 15 Q936 22 960 15" stroke="#a78bfa" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path class="wave-move2" d="M-96 15 Q-72 8 -48 15 Q-24 22 0 15 Q24 8 48 15 Q72 22 96 15 Q120 8 144 15 Q168 22 192 15 Q216 8 240 15 Q264 22 288 15 Q312 8 336 15 Q360 22 384 15 Q408 8 432 15 Q456 22 480 15 Q504 8 528 15 Q552 22 576 15 Q600 8 624 15 Q648 22 672 15 Q696 8 720 15 Q744 22 768 15 Q792 8 816 15 Q840 22 864 15 Q888 8 912 15 Q936 22 960 15" stroke="#8b5cf6" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.45"/>
 </svg>
