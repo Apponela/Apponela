@@ -38,6 +38,6 @@ text{font-family:P,'Segoe UI',Roboto,sans-serif}
 <g class="pop" style="animation-delay:.4s"><rect x="48" y="262" width="128" height="38" rx="19" fill="#dccfff"/>
 <text x="112" y="287" text-anchor="middle" font-size="16" font-weight="700" fill="#6d28d9">TypeScript</text></g>
 <g class="pop" style="animation-delay:.5s"><polygon points="742.0,268.0 745.4,276.3 754.4,277.0 747.6,282.8 749.6,291.5 742.0,286.9 734.4,291.5 736.4,282.8 729.6,277.0 738.6,276.3" fill="#7c3aed"/>
-<text x="762" y="289" font-size="18" font-weight="700" fill="#15181c">0</text></g>
+<text x="762" y="289" font-size="18" font-weight="700" fill="#15181c">6</text></g>
 <g class="bob" style="animation-delay:1.4s"><path d="M700 140 Q700 150 710 150 Q700 150 700 160 Q700 150 690 150 Q700 150 700 140 Z" fill="#7c3aed"/></g>
 </svg>
