@@ -189,10 +189,11 @@ def patch_stats(theme, stats, days, today):
             f"{key} ({theme})",
         )
 
-    first = text.find('<g class="pop"')
-    # Первая pop-группа календаря — та, что с ячейкой x=432.0 y=136.
-    first = text.find('<rect x="432.0" y="136"', first)
-    group_start = text.rfind("<g ", 0, first)
+    # Календарь — pop-группы сразу после заголовка "Last 21 days" и до подписи языков.
+    # (Искать первую ячейку нельзя: если окно начинается не с воскресенья,
+    #  левого верхнего угла у календаря просто нет.)
+    header_idx = text.find(">Last 21 days</text>")
+    group_start = text.find('<g class="pop"', header_idx)
     lang_idx = text.find(LANG_LABEL, group_start)
     if group_start == -1 or lang_idx == -1:
         raise SystemExit(f"Не нашёл границы календаря в stats-{theme}.svg")
