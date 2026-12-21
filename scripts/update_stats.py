@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Обновляет динамические числа в статичных SVG-карточках профиля:
 звёзды AuraCases, Stars earned, число уникальных коммитов на публичных ветках за 24 часа,
-Public repos, Followers, стрик и календарь последних 21 дней.
+Public repos, Followers, стрик и календарь последних 21 дней (календарь GitHub
+за год + фактические коммиты всех публичных веток за последние 21 день).
 
 Запускается локально (токен берётся из `gh auth token`) и каждые 15 минут
 GitHub Action .github/workflows/update-stats.yml (токен — GITHUB_TOKEN).
@@ -145,6 +146,60 @@ def count_recent_public_commits(repos, since, until, api_call=api):
                 if start <= timestamp <= end:
                     seen.add(commit["sha"])
     return len(seen)
+
+
+def count_public_commits_by_day(repos, start_date, end_date, api_call=api):
+    """Уникальные коммиты автора по дням (UTC) на всех публичных ветках.
+
+    Нужен, чтобы стрик/календарь за последние дни видели работу на
+    незамерженных ветках сразу, а не только после того, как её учтёт
+    официальный календарь контрибьюций GitHub.
+    """
+    start = datetime.datetime.combine(start_date, datetime.time.min, tzinfo=datetime.timezone.utc)
+    end = datetime.datetime.combine(
+        end_date + datetime.timedelta(days=1), datetime.time.min, tzinfo=datetime.timezone.utc
+    )
+    since = start.isoformat().replace("+00:00", "Z")
+    until = end.isoformat().replace("+00:00", "Z")
+
+    seen = {}
+    for repo in repos:
+        if repo.get("private"):
+            continue
+        pushed_at = repo.get("pushed_at")
+        if pushed_at and parse_timestamp(pushed_at) < start:
+            continue
+        full_name = repo["full_name"]
+        branches = api_pages(
+            f"/repos/{full_name}/branches", api_call=api_call, authenticated=False
+        )
+        for branch in branches:
+            query = urllib.parse.urlencode(
+                {
+                    "sha": branch["name"],
+                    "author": USER,
+                    "since": since,
+                    "until": until,
+                }
+            )
+            commits = api_pages(
+                f"/repos/{full_name}/commits?{query}",
+                api_call=api_call,
+                authenticated=False,
+            )
+            for commit in commits:
+                author = commit.get("author") or {}
+                committed_at = (commit.get("commit") or {}).get("committer", {}).get("date")
+                if author.get("login", "").casefold() != USER.casefold() or not committed_at:
+                    continue
+                timestamp = parse_timestamp(committed_at)
+                if start <= timestamp < end:
+                    seen[commit["sha"]] = timestamp.date().isoformat()
+
+    by_day = {}
+    for date_str in seen.values():
+        by_day[date_str] = by_day.get(date_str, 0) + 1
+    return by_day
 
 
 def sub_once(pattern, repl, text, label):
@@ -293,6 +348,11 @@ def main():
     }
     # GitHub's contribution calendar supplies the user's current calendar date.
     today = max(datetime.date.fromisoformat(ds) for ds in days)
+    # Официальный календарь отстаёт и не видит незамерженные ветки, поэтому
+    # последние 21 день дополняем фактическими коммитами со всех публичных веток.
+    window_start = today - datetime.timedelta(days=20)
+    for date_str, count in count_public_commits_by_day(repos, window_start, today).items():
+        days[date_str] = max(days.get(date_str, 0), count)
     current_streak, longest_streak = compute_streaks(days, today)
 
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)

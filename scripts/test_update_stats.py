@@ -78,6 +78,62 @@ class UpdateStatsTests(unittest.TestCase):
 
         self.assertEqual(result, 2)
 
+    def test_counts_unique_commits_by_day_from_all_public_branches(self):
+        repos = [
+            {"full_name": "Apponela/AuraCases", "private": False, "pushed_at": "2026-12-21T17:00:00Z"},
+            {"full_name": "Apponela/PrivateRepo", "private": True, "pushed_at": "2026-12-21T17:00:00Z"},
+        ]
+        commits = {
+            "main": [
+                {
+                    "sha": "shared",
+                    "author": {"login": "Apponela"},
+                    "commit": {"committer": {"date": "2026-12-21T12:00:00Z"}},
+                },
+                {
+                    "sha": "other-author",
+                    "author": {"login": "someone-else"},
+                    "commit": {"committer": {"date": "2026-12-21T13:00:00Z"}},
+                },
+            ],
+            "feature/live": [
+                {
+                    "sha": "shared",
+                    "author": {"login": "Apponela"},
+                    "commit": {"committer": {"date": "2026-12-21T12:00:00Z"}},
+                },
+                {
+                    "sha": "yesterday",
+                    "author": {"login": "Apponela"},
+                    "commit": {"committer": {"date": "2026-12-20T23:30:00Z"}},
+                },
+                {
+                    "sha": "too-old",
+                    "author": {"login": "Apponela"},
+                    "commit": {"committer": {"date": "2026-11-30T23:59:59Z"}},
+                },
+            ],
+        }
+
+        def fake_api(path, method="GET", payload=None, authenticated=True):
+            parsed = urlparse(path)
+            params = parse_qs(parsed.query)
+            if parsed.path == "/repos/Apponela/AuraCases/branches":
+                return [{"name": "main"}, {"name": "feature/live"}] if params["page"] == ["1"] else []
+            if parsed.path == "/repos/Apponela/AuraCases/commits":
+                branch = params["sha"][0]
+                return commits[branch] if params["page"] == ["1"] else []
+            raise AssertionError(f"unexpected API request: {path}")
+
+        result = update_stats.count_public_commits_by_day(
+            repos,
+            datetime.date(2026, 12, 1),
+            datetime.date(2026, 12, 21),
+            api_call=fake_api,
+        )
+
+        self.assertEqual(result, {"2026-12-20": 1, "2026-12-21": 1})
+
     def test_paginates_api_lists_until_a_short_page(self):
         calls = []
 
