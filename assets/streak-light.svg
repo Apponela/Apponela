@@ -33,11 +33,11 @@ text{font-family:P,'Segoe UI',Roboto,sans-serif}
 <g class="up" style="animation-delay:.15s"><rect x="36" y="86" width="372" height="88" rx="18" fill="#9333ea"/>
 <g class="spin-r"><polygon points="88.0,96.0 94.2,102.7 102.8,99.4 105.5,108.1 114.6,108.8 113.2,117.9 121.1,122.4 116.0,130.0 121.1,137.6 113.2,142.1 114.6,151.2 105.5,151.9 102.8,160.6 94.2,157.3 88.0,164.0 81.8,157.3 73.2,160.6 70.5,151.9 61.4,151.2 62.8,142.1 54.9,137.6 60.0,130.0 54.9,122.4 62.8,117.9 61.4,108.8 70.5,108.1 73.2,99.4 81.8,102.7" fill="#ffffff" opacity="0.25"/></g>
 <path d="M89.8 112.75 C92.5 123.25 101.8 129.25 101.8 137.5 A13.8 13.8 0 1 1 74.2 137.5 C74.2 129.25 80.5 125.5 82.9 119.2 C86.5 123.7 89.2 125.5 90.7 123.25 C88.3 119.5 88.3 116.5 89.8 112.75 Z" fill="#ffffff"/>
-<text x="138" y="134" font-size="34" font-weight="800" fill="#ffffff">3 <tspan font-size="17" font-weight="600">days</tspan></text>
+<text x="138" y="134" font-size="34" font-weight="800" fill="#ffffff">4 <tspan font-size="17" font-weight="600">days</tspan></text>
 <text x="138" y="158" font-size="15" fill="#ffffff" opacity="0.85">Current streak</text></g>
 <g class="up" style="animation-delay:.3s"><rect x="432" y="86" width="372" height="88" rx="18" fill="#dfe6ec"/>
 <circle cx="520" cy="130" r="30" fill="#dccfff"/>
 <path d="M509.5 116 H530.5 V128.6 C530.5 136.3 524.9 138.4 520 138.4 C515.1 138.4 509.5 136.3 509.5 128.6 Z" fill="#6d28d9"/><rect x="517.48" y="138.4" width="5.04" height="4.2" fill="#6d28d9"/><rect x="512.3" y="142.6" width="15.400000000000002" height="3.08" rx="1.4000000000000001" fill="#6d28d9"/>
-<text x="570" y="134" font-size="34" font-weight="800" fill="#15181c">3 <tspan font-size="17" font-weight="600" fill="#5f6a73">days</tspan></text>
+<text x="570" y="134" font-size="34" font-weight="800" fill="#15181c">4 <tspan font-size="17" font-weight="600" fill="#5f6a73">days</tspan></text>
 <text x="570" y="158" font-size="15" fill="#5f6a73">Longest (last year)</text></g>
 </svg>

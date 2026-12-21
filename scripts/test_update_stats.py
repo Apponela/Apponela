@@ -1,0 +1,101 @@
+import datetime
+import sys
+import unittest
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import update_stats
+
+
+class UpdateStatsTests(unittest.TestCase):
+    def test_counts_unique_recent_commits_from_all_public_branches(self):
+        since = "2026-12-20T18:00:00Z"
+        until = "2026-12-21T18:00:00Z"
+        repos = [
+            {
+                "full_name": "Apponela/AuraCases",
+                "private": False,
+                "pushed_at": "2026-12-21T17:00:00Z",
+            },
+            {
+                "full_name": "Apponela/PrivateRepo",
+                "private": True,
+                "pushed_at": "2026-12-21T17:00:00Z",
+            },
+            {
+                "full_name": "Apponela/OldRepo",
+                "private": False,
+                "pushed_at": "2026-12-18T17:00:00Z",
+            },
+        ]
+        branches = {
+            "Apponela/AuraCases": [{"name": "main"}, {"name": "feature/live"}],
+        }
+        commits = {
+            "main": [
+                {
+                    "sha": "shared",
+                    "author": {"login": "Apponela"},
+                    "commit": {"committer": {"date": "2026-12-21T12:00:00Z"}},
+                },
+            ],
+            "feature/live": [
+                {
+                    "sha": "shared",
+                    "author": {"login": "Apponela"},
+                    "commit": {"committer": {"date": "2026-12-21T12:00:00Z"}},
+                },
+                {
+                    "sha": "second",
+                    "author": {"login": "Apponela"},
+                    "commit": {"committer": {"date": "2026-12-21T17:59:59Z"}},
+                },
+                {
+                    "sha": "old",
+                    "author": {"login": "Apponela"},
+                    "commit": {"committer": {"date": "2026-12-20T17:59:59Z"}},
+                },
+                {
+                    "sha": "other-author",
+                    "author": {"login": "someone-else"},
+                    "commit": {"committer": {"date": "2026-12-21T13:00:00Z"}},
+                },
+            ],
+        }
+
+        def fake_api(path, method="GET", payload=None, authenticated=True):
+            parsed = urlparse(path)
+            params = parse_qs(parsed.query)
+            if parsed.path == "/repos/Apponela/AuraCases/branches":
+                return branches["Apponela/AuraCases"] if params["page"] == ["1"] else []
+            if parsed.path == "/repos/Apponela/AuraCases/commits":
+                branch = params["sha"][0]
+                return commits[branch] if params["page"] == ["1"] else []
+            raise AssertionError(f"unexpected API request: {path}")
+
+        result = update_stats.count_recent_public_commits(repos, since, until, api_call=fake_api)
+
+        self.assertEqual(result, 2)
+
+    def test_paginates_api_lists_until_a_short_page(self):
+        calls = []
+
+        def fake_api(path, method="GET", payload=None, authenticated=True):
+            calls.append(path)
+            page = parse_qs(urlparse(path).query)["page"][0]
+            if page == "1":
+                return list(range(100))
+            if page == "2":
+                return [100]
+            return []
+
+        result = update_stats.api_pages("/public/items", api_call=fake_api, authenticated=False)
+
+        self.assertEqual(len(result), 101)
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all("per_page=100" in call for call in calls))
+
+
+if __name__ == "__main__":
+    unittest.main()

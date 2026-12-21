@@ -18,4 +18,6 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg"><img src="assets/stats-light.svg" width="100%" alt="GitHub activity"></picture>
 
+Profile stats refresh automatically every 15 minutes. “Commits (24h)” counts unique commits authored by Apponela on all public branches; the calendar remains GitHub’s official contribution calendar, so commits on unmerged branches may not appear in its contribution total.
+
 </div>

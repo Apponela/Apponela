@@ -2,8 +2,8 @@ name: Update profile stats
 
 on:
   schedule:
-    # Каждый день в 03:00 UTC пересчитываем звёзды, стрик и календарь.
-    - cron: "0 3 * * *"
+    # Каждые 15 минут обновляем публичные звёзды, коммиты, стрик и календарь.
+    - cron: "*/15 * * * *"
   workflow_dispatch:
   push:
     branches: [main]

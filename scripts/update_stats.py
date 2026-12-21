@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Обновляет динамические числа в статичных SVG-карточках профиля:
-звёзды AuraCases, Stars earned, Public repos, Followers,
-Contributions за год, стрик и календарь последних 21 дней.
+звёзды AuraCases, Stars earned, число уникальных коммитов на публичных ветках за 24 часа,
+Public repos, Followers, стрик и календарь последних 21 дней.
 
-Запускается локально (токен берётся из `gh auth token`) и каждый день
+Запускается локально (токен берётся из `gh auth token`) и каждые 15 минут
 GitHub Action .github/workflows/update-stats.yml (токен — GITHUB_TOKEN).
 Дизайн SVG не перерисовывается: правятся только числа и ячейки календаря.
 """
@@ -15,6 +15,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -70,22 +71,80 @@ def get_token() -> str:
 TOKEN = get_token()
 
 
-def api(path, method="GET", payload=None):
+def api(path, method="GET", payload=None, authenticated=True):
     url = path if path.startswith("http") else "https://api.github.com" + path
     data = json.dumps(payload).encode() if payload else None
-    req = urllib.request.Request(
-        url,
-        data=data,
-        method=method,
-        headers={
-            "Authorization": f"Bearer {TOKEN}",
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "apponela-profile-stats",
-        },
-    )
-    with urllib.request.urlopen(req) as res:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "apponela-profile-stats",
+    }
+    if authenticated:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    with urllib.request.urlopen(req, timeout=15) as res:
         return json.load(res)
+
+
+def api_pages(path, api_call=api, authenticated=True):
+    items = []
+    page = 1
+    while True:
+        separator = "&" if "?" in path else "?"
+        page_path = f"{path}{separator}per_page=100&page={page}"
+        batch = api_call(page_path, authenticated=authenticated)
+        if not isinstance(batch, list):
+            raise SystemExit(f"Ожидался список GitHub API для {path}")
+        items.extend(batch)
+        if len(batch) < 100:
+            return items
+        page += 1
+
+
+def parse_timestamp(value):
+    return datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def count_recent_public_commits(repos, since, until, api_call=api):
+    start = parse_timestamp(since)
+    end = parse_timestamp(until)
+    if start >= end:
+        raise ValueError("since must be earlier than until")
+
+    seen = set()
+    for repo in repos:
+        if repo.get("private"):
+            continue
+        pushed_at = repo.get("pushed_at")
+        if pushed_at and parse_timestamp(pushed_at) < start:
+            continue
+        full_name = repo["full_name"]
+        branches = api_pages(
+            f"/repos/{full_name}/branches", api_call=api_call, authenticated=False
+        )
+        for branch in branches:
+            query = urllib.parse.urlencode(
+                {
+                    "sha": branch["name"],
+                    "author": USER,
+                    "since": since,
+                    "until": until,
+                }
+            )
+            commits = api_pages(
+                f"/repos/{full_name}/commits?{query}",
+                api_call=api_call,
+                authenticated=False,
+            )
+            for commit in commits:
+                author = commit.get("author") or {}
+                committed_at = (commit.get("commit") or {}).get("committer", {}).get("date")
+                if author.get("login", "").casefold() != USER.casefold() or not committed_at:
+                    continue
+                timestamp = parse_timestamp(committed_at)
+                if start <= timestamp <= end:
+                    seen.add(commit["sha"])
+    return len(seen)
 
 
 def sub_once(pattern, repl, text, label):
@@ -178,7 +237,7 @@ def patch_stats(theme, stats, days, today):
     path, text = read_asset(f"stats-{theme}.svg")
     for x_val, y_val, key in (
         ("90", "132", "stars_total"),
-        ("286", "132", "contributions"),
+        ("286", "132", "commits_24h"),
         ("90", "238", "public_repos"),
         ("286", "238", "followers"),
     ):
@@ -222,7 +281,7 @@ def compute_streaks(days, today):
 def main():
     aura_stars = api(f"/repos/{USER}/{REPO}")["stargazers_count"]
     user = api(f"/users/{USER}")
-    repos = api(f"/users/{USER}/repos?per_page=100&type=owner")
+    repos = api_pages(f"/users/{USER}/repos?type=owner", authenticated=False)
     stars_total = sum(r.get("stargazers_count", 0) for r in repos if not r.get("private"))
 
     gql = api("/graphql", method="POST", payload={"query": GRAPHQL})
@@ -232,13 +291,18 @@ def main():
         for week in calendar["weeks"]
         for d in week["contributionDays"]
     }
-    # "Сегодня" берём из календаря GitHub — так не будет рассинхрона по таймзонам.
+    # GitHub's contribution calendar supplies the user's current calendar date.
     today = max(datetime.date.fromisoformat(ds) for ds in days)
     current_streak, longest_streak = compute_streaks(days, today)
 
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+    until = now.isoformat().replace("+00:00", "Z")
+    since = (now - datetime.timedelta(hours=24)).isoformat().replace("+00:00", "Z")
+    commits_24h = count_recent_public_commits(repos, since, until)
+
     stats = {
         "stars_total": stars_total,
-        "contributions": calendar["totalContributions"],
+        "commits_24h": commits_24h,
         "public_repos": user["public_repos"],
         "followers": user["followers"],
     }
@@ -250,8 +314,9 @@ def main():
 
     print(
         f"OK {today}: AuraCases stars={aura_stars}, stars_total={stars_total}, "
-        f"contributions={stats['contributions']}, public_repos={stats['public_repos']}, "
-        f"followers={stats['followers']}, streak current/longest={current_streak}/{longest_streak}"
+        f"commits_24h={stats['commits_24h']}, GitHub calendar contributions={calendar['totalContributions']}, "
+        f"public_repos={stats['public_repos']}, followers={stats['followers']}, "
+        f"streak current/longest={current_streak}/{longest_streak}"
     )
 
 
