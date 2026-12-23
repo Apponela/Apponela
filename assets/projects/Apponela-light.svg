@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="414" height="234" viewBox="0 0 414 234" role="img">
+<title>Apponela</title><desc>Apponela profile</desc>
+<style>
+text {font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif}
+@media (prefers-reduced-motion: no-preference) {
+  .seal {transform-origin:52px 52px; animation:spin 26s linear infinite reverse}
+  @keyframes spin {to {transform:rotate(360deg)}}
+}
+</style>
+<rect width="414" height="234" rx="27" fill="#edf1f3"/>
+<path class="seal" fill="#dccfff" d="M52 22l6 6 9-2 3 8 8 3-2 9 6 6-6 6 2 9-8 3-3 8-9-2-6 6-6-6-9 2-3-8-8-3 2-9-6-6 6-6-2-9 8-3 3-8 9 2Z"/>
+<path fill="#6d28d9" d="M52 38l12 7v14l-12 7-12-7V45Z"/>
+<path d="M52 66V52L40 45M52 52l12-7" stroke="#dccfff" stroke-width="2" fill="none"/>
+<circle cx="374" cy="40" r="18" fill="#dfe6ec"/>
+<path d="M368 46l12-12m-9 0h9v9" stroke="#15181c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<clipPath id="copy"><rect x="22" y="86" width="370" height="88"/></clipPath>
+<g clip-path="url(#copy)">
+<text x="24" y="116" font-size="23" font-weight="700" fill="#15181c">Apponela</text>
+<g font-size="14.5" fill="#525e69"><text x="24" y="141">Apponela profile</text></g>
+</g>
+<rect x="24" y="186" width="74" height="28" rx="11" fill="#dccfff"/>
+<text x="61" y="205" text-anchor="middle" font-size="13.5" font-weight="600" fill="#6d28d9">Python</text>
+<path transform="translate(369 200)" d="M0-9L2.6-3 9-2.5 4 2 5.5 8 0 5-5.5 8-4 2-9-2.5-2.6-3Z" fill="#6d28d9"/>
+<text x="390" y="205" text-anchor="end" font-size="14" font-weight="600" fill="#15181c">2</text>
+</svg>

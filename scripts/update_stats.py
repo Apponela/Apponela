@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Обновляет динамические числа в статичных SVG-карточках профиля:
-звёзды AuraCases, Stars earned, число уникальных коммитов на публичных ветках за 24 часа,
+"""Обновляет карточки публичных репозиториев в README и статистику профиля:
+Stars earned, число уникальных коммитов на публичных ветках за 24 часа,
 Public repos, Followers, стрик и календарь последних 21 дней (календарь GitHub
 за год + фактические коммиты всех публичных веток за последние 21 день).
 
 Запускается локально (токен берётся из `gh auth token`) и каждые 15 минут
 GitHub Action .github/workflows/update-stats.yml (токен — GITHUB_TOKEN).
-Дизайн SVG не перерисовывается: правятся только числа и ячейки календаря.
 """
 
 import datetime
@@ -18,11 +17,13 @@ import subprocess
 import sys
 import urllib.parse
 import urllib.request
+from functools import cache
+
+from projects import update_projects
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 USER = "Apponela"
-REPO = "AuraCases"
 
 GRAPHQL = """
 query {
@@ -56,6 +57,7 @@ COL_X = [432.0, 487.1, 542.3, 597.4, 652.6, 707.7, 762.8]
 LANG_LABEL = '<text class="fade" x="28" y="322"'
 
 
+@cache
 def get_token() -> str:
     for name in ("GITHUB_TOKEN", "GH_TOKEN"):
         if os.environ.get(name):
@@ -69,11 +71,8 @@ def get_token() -> str:
     raise SystemExit("Нет токена GitHub: задай GITHUB_TOKEN или залогинься через `gh auth login`")
 
 
-TOKEN = get_token()
-
-
 def api(path, method="GET", payload=None, authenticated=True):
-    url = path if path.startswith("http") else "https://api.github.com" + path
+    url = "https://api.github.com" + path
     data = json.dumps(payload).encode() if payload else None
     headers = {
         "Accept": "application/vnd.github+json",
@@ -81,7 +80,7 @@ def api(path, method="GET", payload=None, authenticated=True):
         "User-Agent": "apponela-profile-stats",
     }
     if authenticated:
-        headers["Authorization"] = f"Bearer {TOKEN}"
+        headers["Authorization"] = f"Bearer {get_token()}"
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     with urllib.request.urlopen(req, timeout=15) as res:
         return json.load(res)
@@ -120,9 +119,7 @@ def count_recent_public_commits(repos, since, until, api_call=api):
         if pushed_at and parse_timestamp(pushed_at) < start:
             continue
         full_name = repo["full_name"]
-        branches = api_pages(
-            f"/repos/{full_name}/branches", api_call=api_call, authenticated=False
-        )
+        branches = api_pages(f"/repos/{full_name}/branches", api_call=api_call)
         for branch in branches:
             query = urllib.parse.urlencode(
                 {
@@ -132,11 +129,7 @@ def count_recent_public_commits(repos, since, until, api_call=api):
                     "until": until,
                 }
             )
-            commits = api_pages(
-                f"/repos/{full_name}/commits?{query}",
-                api_call=api_call,
-                authenticated=False,
-            )
+            commits = api_pages(f"/repos/{full_name}/commits?{query}", api_call=api_call)
             for commit in commits:
                 author = commit.get("author") or {}
                 committed_at = (commit.get("commit") or {}).get("committer", {}).get("date")
@@ -170,9 +163,7 @@ def count_public_commits_by_day(repos, start_date, end_date, api_call=api):
         if pushed_at and parse_timestamp(pushed_at) < start:
             continue
         full_name = repo["full_name"]
-        branches = api_pages(
-            f"/repos/{full_name}/branches", api_call=api_call, authenticated=False
-        )
+        branches = api_pages(f"/repos/{full_name}/branches", api_call=api_call)
         for branch in branches:
             query = urllib.parse.urlencode(
                 {
@@ -182,11 +173,7 @@ def count_public_commits_by_day(repos, start_date, end_date, api_call=api):
                     "until": until,
                 }
             )
-            commits = api_pages(
-                f"/repos/{full_name}/commits?{query}",
-                api_call=api_call,
-                authenticated=False,
-            )
+            commits = api_pages(f"/repos/{full_name}/commits?{query}", api_call=api_call)
             for commit in commits:
                 author = commit.get("author") or {}
                 committed_at = (commit.get("commit") or {}).get("committer", {}).get("date")
@@ -216,17 +203,6 @@ def read_asset(name):
 
 def write_asset(path, text):
     path.write_text(text, encoding="utf-8")
-
-
-def patch_project(theme, stars):
-    path, text = read_asset(f"project-auracases-{theme}.svg")
-    text = sub_once(
-        r'(<text x="762" y="289"[^>]*>)\d+(</text>)',
-        rf"\g<1>{stars}\g<2>",
-        text,
-        f"звёзды AuraCases ({theme})",
-    )
-    write_asset(path, text)
 
 
 def patch_streak(theme, current, longest):
@@ -334,10 +310,14 @@ def compute_streaks(days, today):
 
 
 def main():
-    aura_stars = api(f"/repos/{USER}/{REPO}")["stargazers_count"]
+    repos = [
+        r for r in api_pages(f"/users/{USER}/repos?type=owner")
+        if r.get("private") is False and r.get("visibility", "public") == "public"
+        and r["full_name"].partition("/")[0].casefold() == USER.casefold()
+    ]
+    update_projects(ROOT, repos)
     user = api(f"/users/{USER}")
-    repos = api_pages(f"/users/{USER}/repos?type=owner", authenticated=False)
-    stars_total = sum(r.get("stargazers_count", 0) for r in repos if not r.get("private"))
+    stars_total = sum(r.get("stargazers_count", 0) for r in repos)
 
     gql = api("/graphql", method="POST", payload={"query": GRAPHQL})
     calendar = gql["data"]["user"]["contributionsCollection"]["contributionCalendar"]
@@ -368,12 +348,11 @@ def main():
     }
 
     for theme in ("dark", "light"):
-        patch_project(theme, aura_stars)
         patch_streak(theme, current_streak, longest_streak)
         patch_stats(theme, stats, days, today)
 
     print(
-        f"OK {today}: AuraCases stars={aura_stars}, stars_total={stars_total}, "
+        f"OK {today}: stars_total={stars_total}, "
         f"commits_24h={stats['commits_24h']}, GitHub calendar contributions={calendar['totalContributions']}, "
         f"public_repos={stats['public_repos']}, followers={stats['followers']}, "
         f"streak current/longest={current_streak}/{longest_streak}"

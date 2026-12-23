@@ -14,7 +14,7 @@ class UpdateStatsTests(unittest.TestCase):
         until = "2026-12-21T18:00:00Z"
         repos = [
             {
-                "full_name": "Apponela/AuraCases",
+                "full_name": "Apponela/Example",
                 "private": False,
                 "pushed_at": "2026-12-21T17:00:00Z",
             },
@@ -30,7 +30,7 @@ class UpdateStatsTests(unittest.TestCase):
             },
         ]
         branches = {
-            "Apponela/AuraCases": [{"name": "main"}, {"name": "feature/live"}],
+            "Apponela/Example": [{"name": "main"}, {"name": "feature/live"}],
         }
         commits = {
             "main": [
@@ -67,9 +67,9 @@ class UpdateStatsTests(unittest.TestCase):
         def fake_api(path, method="GET", payload=None, authenticated=True):
             parsed = urlparse(path)
             params = parse_qs(parsed.query)
-            if parsed.path == "/repos/Apponela/AuraCases/branches":
-                return branches["Apponela/AuraCases"] if params["page"] == ["1"] else []
-            if parsed.path == "/repos/Apponela/AuraCases/commits":
+            if parsed.path == "/repos/Apponela/Example/branches":
+                return branches["Apponela/Example"] if params["page"] == ["1"] else []
+            if parsed.path == "/repos/Apponela/Example/commits":
                 branch = params["sha"][0]
                 return commits[branch] if params["page"] == ["1"] else []
             raise AssertionError(f"unexpected API request: {path}")
@@ -80,7 +80,7 @@ class UpdateStatsTests(unittest.TestCase):
 
     def test_counts_unique_commits_by_day_from_all_public_branches(self):
         repos = [
-            {"full_name": "Apponela/AuraCases", "private": False, "pushed_at": "2026-12-21T17:00:00Z"},
+            {"full_name": "Apponela/Example", "private": False, "pushed_at": "2026-12-21T17:00:00Z"},
             {"full_name": "Apponela/PrivateRepo", "private": True, "pushed_at": "2026-12-21T17:00:00Z"},
         ]
         commits = {
@@ -118,9 +118,9 @@ class UpdateStatsTests(unittest.TestCase):
         def fake_api(path, method="GET", payload=None, authenticated=True):
             parsed = urlparse(path)
             params = parse_qs(parsed.query)
-            if parsed.path == "/repos/Apponela/AuraCases/branches":
+            if parsed.path == "/repos/Apponela/Example/branches":
                 return [{"name": "main"}, {"name": "feature/live"}] if params["page"] == ["1"] else []
-            if parsed.path == "/repos/Apponela/AuraCases/commits":
+            if parsed.path == "/repos/Apponela/Example/commits":
                 branch = params["sha"][0]
                 return commits[branch] if params["page"] == ["1"] else []
             raise AssertionError(f"unexpected API request: {path}")
