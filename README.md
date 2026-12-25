@@ -10,9 +10,7 @@
 
 <!-- projects:start -->
 
-<a href="https://github.com/Apponela/AuraCases-demo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/AuraCases-demo-dark.svg"><img src="assets/projects/AuraCases-demo-light.svg" width="49%" alt="AuraCases-demo"></picture></a> <a href="https://github.com/Apponela/rml-landing"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/rml-landing-dark.svg"><img src="assets/projects/rml-landing-light.svg" width="49%" alt="rml-landing"></picture></a>
-
-<a href="https://github.com/Apponela/Apponela"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/Apponela-dark.svg"><img src="assets/projects/Apponela-light.svg" width="49%" alt="Apponela"></picture></a>
+<a href="https://github.com/Apponela/rml-landing"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/rml-landing-dark.svg"><img src="assets/projects/rml-landing-light.svg" width="49%" alt="rml-landing"></picture></a> <a href="https://github.com/Apponela/Apponela"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/Apponela-dark.svg"><img src="assets/projects/Apponela-light.svg" width="49%" alt="Apponela"></picture></a>
 
 <!-- projects:end -->
 
