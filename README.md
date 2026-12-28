@@ -18,9 +18,9 @@
 
 <img src="assets/server-room.gif" width="100%" alt="Server room">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg"><img src="assets/streak-light.svg" width="100%" alt="Streak"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark-dd237a1df58c7455.svg"><img src="assets/streak-light-3fe5dc8596957dae.svg" width="100%" alt="Streak"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg"><img src="assets/stats-light.svg" width="100%" alt="GitHub activity"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark-991fa42d6fc4b761.svg"><img src="assets/stats-light-123bad4c7285d46a.svg" width="100%" alt="GitHub activity"></picture>
 
 
 

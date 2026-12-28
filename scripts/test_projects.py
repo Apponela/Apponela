@@ -57,6 +57,20 @@ class ProjectTests(unittest.TestCase):
         self.enterContext(patch.object(update_stats, "api", api))
         self.enterContext(patch.object(update_stats, "api_pages", pages))
 
+    def test_card_urls_change_only_when_content_changes(self):
+        update_stats.publish_cards()
+        before = self.readme.read_text()
+        update_stats.publish_cards()
+        self.assertEqual(before, self.readme.read_text())
+        assets = self.root / 'assets'
+        old, = assets.glob('streak-dark-*.svg')
+        update_stats.patch_streak('dark', 12345, 12345)
+        update_stats.publish_cards()
+        new, = assets.glob('streak-dark-*.svg')
+        self.assertNotEqual(old, new)
+        self.assertEqual(new.read_bytes(), (assets / 'streak-dark.svg').read_bytes())
+        self.assertEqual(before.replace(old.name, new.name), self.readme.read_text())
+
     def test_refresh_tracks_visibility_without_fetching_a_fixed_repo(self):
         self.repos = [repo("first"), repo("hidden", private=True)]
         update_stats.main()

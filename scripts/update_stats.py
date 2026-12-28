@@ -8,6 +8,7 @@ GitHub Action .github/workflows/update-stats.yml (PROFILE_READ_TOKEN для чт
 """
 
 import datetime
+import hashlib
 import json
 import os
 import pathlib
@@ -158,6 +159,25 @@ def read_asset(name):
 
 def write_asset(path, text):
     path.write_text(text, encoding="utf-8")
+
+
+def publish_cards():
+    # GitHub's /raw/ redirect drops query parameters. Version the path itself.
+    readme = ROOT / 'README.md'
+    text = readme.read_text(encoding='utf-8')
+    for theme in THEMES:
+        for card in ('stats', 'streak'):
+            stem = f'{card}-{theme}'
+            data = (ASSETS / f'{stem}.svg').read_bytes()
+            version = hashlib.sha256(data).hexdigest()[:16]
+            target = ASSETS / f'{stem}-{version}.svg'
+            text = sub_once(rf'assets/{stem}(?:-[0-9a-f]{{16}})?\.svg',
+                            f'assets/{target.name}', text, stem)
+            target.write_bytes(data)
+            for old in ASSETS.glob(f'{stem}-*.svg'):
+                if old != target and re.fullmatch(rf'{stem}-[0-9a-f]{{16}}\.svg', old.name):
+                    old.unlink()
+    readme.write_text(text, encoding='utf-8')
 
 
 def patch_streak(theme, current, longest):
@@ -311,6 +331,7 @@ def main():
     for theme in ("dark", "light"):
         patch_streak(theme, current_streak, longest_streak)
         patch_stats(theme, stats, days, today)
+    publish_cards()
 
     print(
         f"OK {today}: stars_total={stars_total}, "
