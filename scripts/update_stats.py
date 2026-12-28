@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Обновляет карточки публичных репозиториев в README и статистику профиля:
-Stars earned, число уникальных коммитов на публичных ветках за 24 часа,
-Public repos, Followers, стрик и календарь последних 21 дней (календарь GitHub
-за год + фактические коммиты всех публичных веток за последние 21 день).
+Для активности учитываются все доступные ветки за год. Данные закрытых
+репозиториев используются только для подсчёта дней и числа коммитов.
 
 Запускается локально (токен берётся из `gh auth token`) и каждые 15 минут
-GitHub Action .github/workflows/update-stats.yml (токен — GITHUB_TOKEN).
+GitHub Action .github/workflows/update-stats.yml (PROFILE_READ_TOKEN для чтения).
 """
 
 import datetime
@@ -17,7 +16,8 @@ import subprocess
 import sys
 import urllib.parse
 import urllib.request
-from functools import cache
+from functools import cache, partial
+from collections import Counter
 
 from projects import update_projects
 
@@ -71,7 +71,7 @@ def get_token() -> str:
     raise SystemExit("Нет токена GitHub: задай GITHUB_TOKEN или залогинься через `gh auth login`")
 
 
-def api(path, method="GET", payload=None, authenticated=True):
+def api(path, method="GET", payload=None, authenticated=True, token=None):
     url = "https://api.github.com" + path
     data = json.dumps(payload).encode() if payload else None
     headers = {
@@ -80,7 +80,7 @@ def api(path, method="GET", payload=None, authenticated=True):
         "User-Agent": "apponela-profile-stats",
     }
     if authenticated:
-        headers["Authorization"] = f"Bearer {get_token()}"
+        headers["Authorization"] = f"Bearer {token or get_token()}"
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     with urllib.request.urlopen(req, timeout=15) as res:
         return json.load(res)
@@ -105,59 +105,15 @@ def parse_timestamp(value):
     return datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def count_recent_public_commits(repos, since, until, api_call=api):
-    start = parse_timestamp(since)
-    end = parse_timestamp(until)
-    if start >= end:
-        raise ValueError("since must be earlier than until")
-
-    seen = set()
-    for repo in repos:
-        if repo.get("private"):
-            continue
-        pushed_at = repo.get("pushed_at")
-        if pushed_at and parse_timestamp(pushed_at) < start:
-            continue
-        full_name = repo["full_name"]
-        branches = api_pages(f"/repos/{full_name}/branches", api_call=api_call)
-        for branch in branches:
-            query = urllib.parse.urlencode(
-                {
-                    "sha": branch["name"],
-                    "author": USER,
-                    "since": since,
-                    "until": until,
-                }
-            )
-            commits = api_pages(f"/repos/{full_name}/commits?{query}", api_call=api_call)
-            for commit in commits:
-                author = commit.get("author") or {}
-                committed_at = (commit.get("commit") or {}).get("committer", {}).get("date")
-                if author.get("login", "").casefold() != USER.casefold() or not committed_at:
-                    continue
-                timestamp = parse_timestamp(committed_at)
-                if start <= timestamp <= end:
-                    seen.add(commit["sha"])
-    return len(seen)
-
-
-def count_public_commits_by_day(repos, start_date, end_date, api_call=api):
-    """Уникальные коммиты автора по дням (UTC) на всех публичных ветках.
-
-    Нужен, чтобы стрик/календарь за последние дни видели работу на
-    незамерженных ветках сразу, а не только после того, как её учтёт
-    официальный календарь контрибьюций GitHub.
-    """
+def commit_activity(repos, start_date, now, api_call=api):
+    """One SHA counts once, even across branches or repository copies."""
     start = datetime.datetime.combine(start_date, datetime.time.min, tzinfo=datetime.timezone.utc)
-    end = datetime.datetime.combine(
-        end_date + datetime.timedelta(days=1), datetime.time.min, tzinfo=datetime.timezone.utc
-    )
     since = start.isoformat().replace("+00:00", "Z")
-    until = end.isoformat().replace("+00:00", "Z")
+    until = now.isoformat().replace("+00:00", "Z")
 
     seen = {}
     for repo in repos:
-        if repo.get("private"):
+        if repo['full_name'].partition('/')[0].casefold() != USER.casefold():
             continue
         pushed_at = repo.get("pushed_at")
         if pushed_at and parse_timestamp(pushed_at) < start:
@@ -180,13 +136,12 @@ def count_public_commits_by_day(repos, start_date, end_date, api_call=api):
                 if author.get("login", "").casefold() != USER.casefold() or not committed_at:
                     continue
                 timestamp = parse_timestamp(committed_at)
-                if start <= timestamp < end:
-                    seen[commit["sha"]] = timestamp.date().isoformat()
+                if start <= timestamp <= now:
+                    seen[commit["sha"]] = timestamp.astimezone(datetime.timezone.utc)
 
-    by_day = {}
-    for date_str in seen.values():
-        by_day[date_str] = by_day.get(date_str, 0) + 1
-    return by_day
+    cutoff = now - datetime.timedelta(hours=24)
+    return (Counter(t.date().isoformat() for t in seen.values()),
+            sum(t >= cutoff for t in seen.values()))
 
 
 def sub_once(pattern, repl, text, label):
@@ -303,8 +258,9 @@ def compute_streaks(days, today):
     current = run_ending(today) or run_ending(today - datetime.timedelta(days=1))
     longest = 0
     run = 0
-    for date_str in sorted(days):
-        run = run + 1 if days[date_str] > 0 else 0
+    for offset in reversed(range(365)):
+        date_str = (today - datetime.timedelta(days=offset)).isoformat()
+        run = run + 1 if days.get(date_str, 0) > 0 else 0
         longest = max(longest, run)
     return current, longest
 
@@ -326,19 +282,24 @@ def main():
         for week in calendar["weeks"]
         for d in week["contributionDays"]
     }
-    # GitHub's contribution calendar supplies the user's current calendar date.
-    today = max(datetime.date.fromisoformat(ds) for ds in days)
-    # Официальный календарь отстаёт и не видит незамерженные ветки, поэтому
-    # последние 21 день дополняем фактическими коммитами со всех публичных веток.
-    window_start = today - datetime.timedelta(days=20)
-    for date_str, count in count_public_commits_by_day(repos, window_start, today).items():
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+    today = now.date()
+    token = os.environ.get('PROFILE_READ_TOKEN')
+    if os.environ.get('GITHUB_ACTIONS') and not token:
+        raise SystemExit('Set PROFILE_READ_TOKEN with read-only Contents access before refreshing stats.')
+    read_api = partial(api, token=token)
+    try:
+        owned = api_pages('/user/repos?affiliation=owner', api_call=read_api)
+        if not any(r['private'] and r['owner']['login'].casefold() == USER.casefold() for r in owned):
+            raise ValueError('No private repositories available')
+        sources = {r['full_name']: r for r in repos + owned}
+        by_day, commits_24h = commit_activity(sources.values(), today - datetime.timedelta(days=364), now, read_api)
+    except (Exception, SystemExit):
+        # Public Actions logs must never expose private API URLs or branch names.
+        raise SystemExit('Activity unavailable. Check PROFILE_READ_TOKEN, repository access and API limits.') from None
+    for date_str, count in by_day.items():
         days[date_str] = max(days.get(date_str, 0), count)
     current_streak, longest_streak = compute_streaks(days, today)
-
-    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
-    until = now.isoformat().replace("+00:00", "Z")
-    since = (now - datetime.timedelta(hours=24)).isoformat().replace("+00:00", "Z")
-    commits_24h = count_recent_public_commits(repos, since, until)
 
     stats = {
         "stars_total": stars_total,

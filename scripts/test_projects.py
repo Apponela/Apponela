@@ -1,4 +1,5 @@
 import datetime
+import os
 import shutil
 import sys
 import unittest
@@ -23,6 +24,7 @@ def repo(name, **fields):
 
 class ProjectTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ, {'PROFILE_READ_TOKEN': 'test-only'}))
         self.enterContext(redirect_stdout(StringIO()))
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -46,6 +48,8 @@ class ProjectTests(unittest.TestCase):
             self.assertTrue(kwargs.get("authenticated", True), f"Anonymous GitHub call: {path}")
             if path == "/users/Apponela/repos?type=owner":
                 return self.repos
+            if path == '/user/repos?affiliation=owner':
+                return [repo('hidden', private=True, owner={'login': 'Apponela'})]
             if path.endswith("/branches"):
                 return []
             self.fail(f"Unexpected list request: {path}")
