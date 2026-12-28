@@ -35,11 +35,11 @@ jobs:
       - name: Refresh public repositories and profile stats
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PROFILE_READ_TOKEN: ${{ secrets.PROFILE_READ_TOKEN }}
+          PROFILE_READ_TOKEN: ${{ secrets.PROFILE_READ_TOKEN || secrets.STREAK }}
         run: |
           if [ -z "$PROFILE_READ_TOKEN" ]; then
-            echo '::warning::Set PROFILE_READ_TOKEN (Contents: read) to enable refresh. Keeping previous cards.'
-            exit 0
+            echo '::error::Set STREAK or PROFILE_READ_TOKEN (Contents: read). Keeping previous cards.'
+            exit 1
           fi
           python3 scripts/update_stats.py
 
