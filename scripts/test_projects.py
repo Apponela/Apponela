@@ -87,8 +87,21 @@ class ProjectTests(unittest.TestCase):
         update_stats.main(projects_only=True)
         self.repos = [repo('second')]
         update_stats.main(stats_only=True)
-        self.assertIn('assets/projects/first-dark.svg', self.readme.read_text())
-        self.assertNotIn('assets/projects/second-dark.svg', self.readme.read_text())
+        self.assertIn('assets/projects/first-dark-', self.readme.read_text())
+        self.assertNotIn('assets/projects/second-dark-', self.readme.read_text())
+
+    def test_new_star_changes_only_that_repositorys_urls(self):
+        self.repos = [repo('first'), repo('second')]
+        update_stats.main(projects_only=True)
+        directory = self.root / 'assets/projects'
+        before = set(directory.glob('*.svg'))
+        self.repos[0]['stargazers_count'] += 1
+        update_stats.main(projects_only=True)
+        after = set(directory.glob('*.svg'))
+        self.assertEqual(len(after), 8)
+        self.assertEqual(before & after, set(directory.glob('second-*.svg')))
+        for path in after:
+            self.assertIn(path.name, self.readme.read_text())
 
     def test_refresh_tracks_visibility_without_fetching_a_fixed_repo(self):
         self.repos = [repo("first"), repo("hidden", private=True)]
@@ -96,7 +109,7 @@ class ProjectTests(unittest.TestCase):
         self.assertIn('href="https://github.com/Apponela/first"', self.readme.read_text())
         self.assertNotIn("hidden", self.readme.read_text())
         for theme in ("dark", "light"):
-            card = self.root / "assets" / "projects" / f"first-{theme}.svg"
+            card, = (self.root / 'assets/projects').glob(f'first-{theme}-????????????????.svg')
             # Parse only the local SVG just generated from this test's fixtures.
             text = list(ET.parse(card).getroot().itertext())
             for value in ("first", "A <tool> & library", "Rust", "7"):
@@ -144,7 +157,8 @@ class ProjectTests(unittest.TestCase):
         self.repos = [repo(name)]
         update_stats.main()
         self.assertIn(f'href="https://github.com/Apponela/{name}"', self.readme.read_text())
-        svg = (self.root / "assets" / "projects" / f"{name}-dark.svg").read_text()
+        card, = (self.root / 'assets/projects').glob(f'{name}-dark-????????????????.svg')
+        svg = card.read_text()
         self.assertIn(f"<title>{name}</title>", svg)
         self.assertIn("…</text>", svg)
         self.assertNotIn(f">{name}</text>", svg)

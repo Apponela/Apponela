@@ -1,5 +1,6 @@
 """Build the linked, theme-aware repository cards in the profile README."""
 
+import hashlib
 import re
 import textwrap
 from html import escape
@@ -90,7 +91,9 @@ def update_projects(root, repos):
 
     directory = root / "assets" / "projects"
     directory.mkdir(exist_ok=True)
-    stale = set(re.findall(r'assets/projects/([A-Za-z0-9_.-]+-(?:dark|light)(?:-compact)?\.svg)"', previous))
+    stale = set(re.findall(
+        r'assets/projects/([A-Za-z0-9_.-]+-(?:dark|light)(?:-compact)?(?:-[0-9a-f]{16})?\.svg)"', previous
+    ))
     links = []
     # The stats bot pushes to the profile itself. Keep it after actual projects.
     active = [r for r in repos if not r.get("archived") and not r.get("disabled")]
@@ -100,17 +103,22 @@ def update_projects(root, repos):
         name = repo["name"]
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
             raise ValueError("Invalid repository name")
+        files = {}
         for theme in COLORS:
             for size in ('', '-compact'):
-                path = directory / f"{name}-{theme}{size}.svg"
-                path.write_text(card_svg(repo, theme, compact=bool(size)), encoding="utf-8")
+                data = card_svg(repo, theme, compact=bool(size)).encode('utf-8')
+                # GitHub caches raw SVG URLs even after the branch has advanced.
+                version = hashlib.sha256(data).hexdigest()[:16]
+                path = directory / f"{name}-{theme}{size}-{version}.svg"
+                path.write_bytes(data)
+                files[theme + size] = f'assets/projects/{path.name}'
                 stale.discard(path.name)
         links.append(
             f'<a href="https://github.com/{escape(repo["full_name"])}"><picture>'
-            f'<source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="assets/projects/{name}-dark-compact.svg">'
-            f'<source media="(max-width: 920px) and (prefers-color-scheme: light)" srcset="assets/projects/{name}-light-compact.svg">'
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/projects/{name}-dark.svg">'
-            f'<img src="assets/projects/{name}-light.svg" width="49%" alt="{name}"></picture></a>'
+            f'<source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="{files["dark-compact"]}">'
+            f'<source media="(max-width: 920px) and (prefers-color-scheme: light)" srcset="{files["light-compact"]}">'
+            f'<source media="(prefers-color-scheme: dark)" srcset="{files["dark"]}">'
+            f'<img src="{files["light"]}" width="49%" alt="{name}"></picture></a>'
         )
 
     for filename in stale:
