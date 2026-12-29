@@ -285,13 +285,21 @@ def compute_streaks(days, today):
     return current, longest
 
 
-def main():
+def public_repos():
     repos = [
         r for r in api_pages(f"/users/{USER}/repos?type=owner")
         if r.get("private") is False and r.get("visibility", "public") == "public"
         and r["full_name"].partition("/")[0].casefold() == USER.casefold()
     ]
-    update_projects(ROOT, repos)
+    return repos
+
+
+def main(*, projects_only=False, stats_only=False):
+    repos = public_repos()
+    if not stats_only:
+        update_projects(ROOT, repos)
+    if projects_only:
+        return
     user = api(f"/users/{USER}")
     stars_total = sum(r.get("stargazers_count", 0) for r in repos)
 
@@ -342,4 +350,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import argparse
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--projects-only', action='store_true')
+    mode.add_argument('--stats-only', action='store_true')
+    sys.exit(main(**vars(parser.parse_args())))

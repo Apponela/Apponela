@@ -71,6 +71,25 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(new.read_bytes(), (assets / 'streak-dark.svg').read_bytes())
         self.assertEqual(before.replace(old.name, new.name), self.readme.read_text())
 
+    def test_four_public_repositories_without_activity_access(self):
+        self.repos = [repo(name) for name in ('portfolio-site', 'miette', 'rml-landing', 'Apponela')]
+        self.repos.append(repo('hidden', private=True))
+        with patch.dict(os.environ, {'GITHUB_ACTIONS': 'true'}, clear=True), \
+                patch.object(update_stats, 'api', side_effect=AssertionError('Stats API called')):
+            update_stats.main(projects_only=True)
+        rows = [row for row in self.readme.read_text().splitlines() if 'assets/projects/' in row]
+        self.assertEqual([row.count('width="49%"') for row in rows], [2, 2])
+        self.assertNotIn('hidden', self.readme.read_text())
+        self.assertEqual(len(list((self.root / 'assets/projects').glob('*.svg'))), 16)
+
+    def test_stats_refresh_keeps_published_cards(self):
+        self.repos = [repo('first')]
+        update_stats.main(projects_only=True)
+        self.repos = [repo('second')]
+        update_stats.main(stats_only=True)
+        self.assertIn('assets/projects/first-dark.svg', self.readme.read_text())
+        self.assertNotIn('assets/projects/second-dark.svg', self.readme.read_text())
+
     def test_refresh_tracks_visibility_without_fetching_a_fixed_repo(self):
         self.repos = [repo("first"), repo("hidden", private=True)]
         update_stats.main()

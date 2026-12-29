@@ -3,7 +3,7 @@ name: Update profile stats
 on:
   schedule:
     # Обновляем карточки публичных репозиториев и статистику профиля.
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -32,7 +32,23 @@ jobs:
       - name: Test profile refresh
         run: python3 -B -m unittest discover -s scripts
 
-      - name: Refresh public repositories and profile stats
+      - name: Set commit author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Publish public repository cards independently of activity stats
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -B scripts/update_stats.py --projects-only
+          git add README.md assets/projects
+          if ! git diff --cached --quiet; then
+            git commit -m "Update public repository cards"
+            git push
+          fi
+
+      - name: Refresh profile stats
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_READ_TOKEN: ${{ secrets.PROFILE_READ_TOKEN || secrets.STREAK }}
@@ -41,12 +57,10 @@ jobs:
             echo '::error::Set STREAK or PROFILE_READ_TOKEN (Contents: read). Keeping previous cards.'
             exit 1
           fi
-          python3 scripts/update_stats.py
+          python3 -B scripts/update_stats.py --stats-only
 
       - name: Commit if changed
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md assets
           if git diff --cached --quiet; then
             echo "No changes"
