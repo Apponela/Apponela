@@ -71,13 +71,24 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(new.read_bytes(), (assets / 'streak-dark.svg').read_bytes())
         self.assertEqual(before.replace(old.name, new.name), self.readme.read_text())
 
+    def test_public_graph_preserves_weekday_and_skips_missing_days(self):
+        calendar = {'totalContributions': 5, 'weeks': [
+            {'contributionDays': [{'date': '2026-12-26', 'contributionLevel': 'NONE'}]},
+            {'contributionDays': [{'date': '2026-12-27', 'contributionLevel': 'FOURTH_QUARTILE'}]},
+        ]}
+        graph = ET.fromstring(update_stats.activity_svg(calendar))
+        saturday, sunday = graph.findall('{http://www.w3.org/2000/svg}use')
+        self.assertEqual(int(sunday.get('x')) - int(saturday.get('x')), 14)
+        self.assertEqual(int(saturday.get('y')) - int(sunday.get('y')), 6 * 14)
+        self.assertNotEqual(saturday.get('fill'), sunday.get('fill'))
+
     def test_refresh_tracks_visibility_without_fetching_a_fixed_repo(self):
         self.repos = [repo("first"), repo("hidden", private=True)]
         update_stats.main()
         self.assertIn('href="https://github.com/Apponela/first"', self.readme.read_text())
         self.assertNotIn("hidden", self.readme.read_text())
-        for theme in ("dark", "light"):
-            card = self.root / "assets" / "projects" / f"first-{theme}.svg"
+        for size in ("wide", "compact"):
+            card = self.root / "assets" / "projects" / f"first-{size}.svg"
             # Parse only the local SVG just generated from this test's fixtures.
             text = list(ET.parse(card).getroot().itertext())
             for value in ("first", "A <tool> & library", "Rust", "7"):
@@ -118,14 +129,14 @@ class ProjectTests(unittest.TestCase):
         content = self.readme.read_text()
         self.assertNotIn("assets/projects/", content)
         self.assertIn("?tab=repositories", content)
-        self.assertIn("assets/wave-dark.svg", content)
+        self.assertIn("assets/activity.svg", content)
 
     def test_long_name_keeps_full_link_and_title_but_fits_card(self):
         name = "a-very-long-repository-name-that-does-not-fit-on-one-line"
         self.repos = [repo(name)]
         update_stats.main()
         self.assertIn(f'href="https://github.com/Apponela/{name}"', self.readme.read_text())
-        svg = (self.root / "assets" / "projects" / f"{name}-dark.svg").read_text()
+        svg = (self.root / "assets" / "projects" / f"{name}-wide.svg").read_text()
         self.assertIn(f"<title>{name}</title>", svg)
         self.assertIn("…</text>", svg)
         self.assertNotIn(f">{name}</text>", svg)

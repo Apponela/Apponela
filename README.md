@@ -1,27 +1,26 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img src="assets/hero-light.svg" width="100%" alt="Hi, I'm Apponela"></picture>
+<a href="https://apponela.github.io/portfolio-site/"><img src="assets/wired.png" width="100%" alt="Open Apponela’s portfolio — power lines, a girl and a CRT screen at dusk"></a>
 
-<a href="https://github.com/Apponela?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-1-dark.svg"><img src="assets/button-1-light.svg" width="auto" alt="All repositories"></picture></a>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg"><img src="assets/about-light.svg" width="100%" alt="About me"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"><img src="assets/stack-light.svg" width="100%" alt="Tech stack"></picture>
+<a href="https://apponela.github.io/portfolio-site/"><picture><source media="(max-width: 920px)" srcset="assets/intro-compact.svg"><img src="assets/intro.svg" width="96%" alt="Apponela · Portfolio — I build websites and interactive 3D scenes. TypeScript, JavaScript, Python, Rust and Git."></picture></a>
 
 <!-- projects:start -->
 
-<a href="https://github.com/Apponela/rml-landing"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/rml-landing-dark.svg"><img src="assets/projects/rml-landing-light.svg" width="49%" alt="rml-landing"></picture></a> <a href="https://github.com/Apponela/Apponela"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/Apponela-dark.svg"><img src="assets/projects/Apponela-light.svg" width="49%" alt="Apponela"></picture></a>
+<a href="https://github.com/Apponela/portfolio-site"><picture><source media="(max-width: 920px)" srcset="assets/projects/portfolio-site-compact.svg"><img src="assets/projects/portfolio-site-wide.svg" width="49%" alt="portfolio-site: WebGL sculptures and a scroll-driven gallery."></picture></a> <a href="https://github.com/Apponela/miette"><picture><source media="(max-width: 920px)" srcset="assets/projects/miette-compact.svg"><img src="assets/projects/miette-wide.svg" width="49%" alt="miette: A café menu with a persistent cart."></picture></a>
+
+<a href="https://github.com/Apponela/rml-landing"><picture><source media="(max-width: 920px)" srcset="assets/projects/rml-landing-compact.svg"><img src="assets/projects/rml-landing-wide.svg" width="49%" alt="rml-landing: A bilingual site for the RML launcher."></picture></a> <a href="https://github.com/Apponela/Apponela"><picture><source media="(max-width: 920px)" srcset="assets/projects/Apponela-compact.svg"><img src="assets/projects/Apponela-wide.svg" width="49%" alt="Apponela: Scripts and artwork for this profile."></picture></a>
 
 <!-- projects:end -->
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/wave-dark.svg"><img src="assets/wave-light.svg" width="100%" alt=""></picture>
-
-<img src="assets/server-room.gif" width="100%" alt="Server room">
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark-dd237a1df58c7455.svg"><img src="assets/streak-light-3fe5dc8596957dae.svg" width="100%" alt="Streak"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark-96abf771aaa0cd3c.svg"><img src="assets/stats-light-afe0c97f8db3957e.svg" width="100%" alt="GitHub activity"></picture>
-
-
+<a href="https://github.com/Apponela?tab=repositories"><img src="assets/activity.svg" width="96%" alt="GitHub contribution calendar for the past year. Browse all public repositories."></a>
 
 </div>
+
+<details>
+<summary>More activity and streaks</summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark-dd237a1df58c7455.svg"><img src="assets/streak-light-3fe5dc8596957dae.svg" width="100%" alt="Current and longest streaks"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark-22300c4b64033714.svg"><img src="assets/stats-light-e648f58aa447eb6a.svg" width="100%" alt="Repository statistics and activity for the last 21 days"></picture>
+
+</details>

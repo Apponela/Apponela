@@ -20,7 +20,7 @@ import urllib.request
 from functools import cache, partial
 from collections import Counter
 
-from projects import update_projects
+from projects import activity_svg, update_projects
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -32,7 +32,7 @@ query {
     contributionsCollection {
       contributionCalendar {
         totalContributions
-        weeks { contributionDays { date contributionCount } }
+        weeks { contributionDays { date contributionCount contributionLevel } }
       }
     }
   }
@@ -297,6 +297,7 @@ def main():
 
     gql = api("/graphql", method="POST", payload={"query": GRAPHQL})
     calendar = gql["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+    write_asset(ASSETS / 'activity.svg', activity_svg(calendar))
     days = {
         d["date"]: d["contributionCount"]
         for week in calendar["weeks"]
