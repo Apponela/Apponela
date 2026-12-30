@@ -20,9 +20,9 @@
 
 <img src="assets/server-room.gif" width="100%" alt="Server room">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark-1774bfd48f576d71.svg"><img src="assets/streak-light-300af7c30ff03a37.svg" width="100%" alt="Streak"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark-27da364fbfbd38de.svg"><img src="assets/streak-light-04aa247a1053da20.svg" width="100%" alt="Streak"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark-dab6f20920279776.svg"><img src="assets/stats-light-c1e9d17a1b6c1d56.svg" width="100%" alt="GitHub activity"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark-971b6e70604639f9.svg"><img src="assets/stats-light-b91c257c86cb1141.svg" width="100%" alt="GitHub activity"></picture>
 
 
 
