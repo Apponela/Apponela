@@ -22,7 +22,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark-27da364fbfbd38de.svg"><img src="assets/streak-light-04aa247a1053da20.svg" width="100%" alt="Streak"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark-a2038192de750862.svg"><img src="assets/stats-light-e5ec0ca38d9f1448.svg" width="100%" alt="GitHub activity"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark-fc9eab8db5d7f4a2.svg"><img src="assets/stats-light-66068e99b419753c.svg" width="100%" alt="GitHub activity"></picture>
 
 
 
